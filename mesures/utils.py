@@ -18,7 +18,18 @@ def to_csv_compat(dataf, file_path, **kwargs):
 
     if terminator in (separator + '\n', separator + '\r\n'):
         dataf = dataf.copy()
-        dataf.insert(len(dataf.columns), '__terminator__', '')
-        kwargs[param] = terminator[1:]
+
+        # Create an empty column to simulate the original line terminator
+        column = '__terminator__'
+        while column in dataf.columns:
+            column += '_'
+
+        dataf.insert(len(dataf.columns), column, '')
+
+        # Include the additional column when an explicit selection is used
+        if kwargs.get('columns') is not None:
+            kwargs['columns'] = list(kwargs['columns']) + [column]
+
+        kwargs[param] = terminator[len(separator):]
 
     return dataf.to_csv(file_path, **kwargs)
