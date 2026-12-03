@@ -1363,6 +1363,14 @@ with description('An ALMACENACAU'):
         assert f.filename.endswith('.0')
         filepath = f.writer()
         assert 'bz2' not in filepath
+    with it('uses version control'):
+        data = [
+            {'cau': 'A', 'potencia_nominal': '1', 'energia_emmagatzemable': '12345', 'tecnologia_emmagatzematge': '1111',
+             'data_alta': '2021-01-12', 'comentari': 'E0'}
+        ]
+        f = ALMACENACAU(data, compression=False)
+        filepath = f.writer()
+        assert f.filename.endswith('.1')
 
 with description('An AUTOCONSUMO'):
     with it('with compression=False must be a raw file'):
@@ -1378,6 +1386,16 @@ with description('An AUTOCONSUMO'):
         assert 'bz2' not in filepath
         expected = 'ES0012345678912345670FA001;1;12345;1111;41;;test;1111;2;17007;b.1.1;S;20210112;30000101;1'
         assert f.file[f.columns].to_csv(sep=';', header=None, index=False).split('\n')[0] == expected
+    with it('uses version control'):
+        data = [
+            {'cau': 'ES0012345678912345670FA001', 'miteco': '1', 'reg_auto_prov': '12345', 'reg_auto_def': '1111',
+             'tipus_autoconsum': '41', 'tipus_antiabocament': '', 'nom': 'test', 'configuracio_mesura': '1111',
+             'potencia_nominal': '2', 'codi_postal': '17007', 'subgrup': 'b11', 'emmagatzematge': '1111',
+             'data_alta': '2021-01-12', 'estat': '1'}
+        ]
+        f = AUTOCONSUMO(data, compression=False)
+        filepath = f.writer()
+        assert f.filename.endswith('.1')
     with it("gets antiabocament value when is reported"):
         data = [
             {'cau': 'ES0012345678912345670FA001', 'miteco': '1', 'reg_auto_prov': '12345', 'reg_auto_def': '1111',
@@ -1386,8 +1404,8 @@ with description('An AUTOCONSUMO'):
              'data_alta': '2021-01-12', 'estat': '1'}
         ]
         f = AUTOCONSUMO(data, compression=False)
-        assert f.filename.endswith('.0')
         filepath = f.writer()
+        assert f.filename.endswith('.2')
         assert 'bz2' not in filepath
         expected = 'ES0012345678912345670FA001;1;12345;1111;31;2;test;1111;2;17007;b.1.1;S;20210112;30000101;1'
         assert f.file[f.columns].to_csv(sep=';', header=None, index=False).split('\n')[0] == expected
@@ -1399,8 +1417,8 @@ with description('An AUTOCONSUMO'):
              'data_alta': '2021-01-12', 'estat': '1'}
         ]
         f = AUTOCONSUMO(data, compression=False)
-        assert f.filename.endswith('.0')
         filepath = f.writer()
+        assert f.filename.endswith('.3')
         assert 'bz2' not in filepath
         expected = 'ES0012345678912345670FA001;1;12345;1111;31;1;test;1111;2;17007;b.1.1;S;20210112;30000101;1'
         assert f.file[f.columns].to_csv(sep=';', header=None, index=False).split('\n')[0] == expected
@@ -1414,6 +1432,13 @@ with description('An CUPSCAU'):
         assert f.filename.endswith('.0')
         filepath = f.writer()
         assert 'bz2' not in filepath
+    with it('uses version control'):
+        data = [
+            {'cau': 'A', 'cups': '1', 'tipus_consum': '12345', 'data_alta': '2021-01-12', 'comentari': 'E0'}
+        ]
+        f = CUPSCAU(data, compression=False)
+        filepath = f.writer()
+        assert f.filename.endswith('.1')
 
 with description('An CILCAU'):
     with it('with compression=False must be a raw file'):
@@ -1424,6 +1449,13 @@ with description('An CILCAU'):
         assert f.filename.endswith('.0')
         filepath = f.writer()
         assert 'bz2' not in filepath
+    with it('uses version control'):
+        data = [
+            {'cau': 'A', 'cil': '1', 'data_alta': '2021-01-12', 'comentari': 'E0'}
+        ]
+        f = CILCAU(data, compression=False)
+        filepath = f.writer()
+        assert f.filename.endswith('.1')
 
 with description('A P1'):
     with it('is instance of P1 Class'):
