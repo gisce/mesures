@@ -1805,6 +1805,37 @@ with description('A MEDIDAS'):
                 found_files.append(cil_name)
         assert len(found_files) == len(cil_names)
 
+    with it('keeps the rows and order of each file when exported by CIL or UPR'):
+        cils = ['ES0291000000006666QR1F001', 'ES0291000000004444QR1F001', 'ES0291000000005555QR1F001']
+        data = []
+        for hour in range(1, 5):
+            for pos, cil in enumerate(cils):
+                data.append({
+                    'cil': cil,
+                    'timestamp': '2022-09-01 0{}:00:00'.format(hour),
+                    'season': 1,
+                    'ae': hour * 10 + pos,
+                    'r2': 2,
+                    'r3': 3,
+                    'read_type': 'R',
+                    'uprs': 'UPR0{}'.format((hour + pos) % 2 + 1)
+                })
+        for file_type in ('medidas_cnmc', 'medidas_ree'):
+            for column in ('cil', 'uprs'):
+                f = MEDIDAS(data, file_type=file_type, compression=False,
+                            by_cil=column == 'cil', by_upr=column == 'uprs')
+                res = f.writer()
+                keys = list(f.file[column].unique())
+                zip_file = zipfile.ZipFile(res, 'r')
+                # Read by entry: REE files by CIL share the same member name.
+                members = zip_file.infolist()
+                assert len(members) == len(keys)
+                for key, member in zip(keys, members):
+                    expected = f.file[f.file[column] == key]
+                    lines = zip_file.read(member).decode('utf-8').splitlines()
+                    found = [(line.split(';')[0], int(line.split(';')[3])) for line in lines]
+                    assert found == list(zip(expected['cil'], expected['ae']))
+
 with description('A CUPSDAT'):
     with it('is instance of CUPSDAT Class'):
         data = SampleData().get_sample_cupsdat_data()
