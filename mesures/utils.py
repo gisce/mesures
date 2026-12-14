@@ -17,7 +17,8 @@ def to_csv_compat(dataf, file_path, **kwargs):
     terminator = kwargs.get(param)
 
     if terminator in (separator + '\n', separator + '\r\n'):
-        dataf = dataf.copy()
+        # Inserting a new column only changes the copied frame's structure.
+        dataf = dataf.copy(deep=False)
 
         # Create an empty column to simulate the original line terminator
         column = '__terminator__'
