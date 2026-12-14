@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from mesures.dates import DATETIME_HOUR_MASK, timedelta
 from mesures.pmest import PMEST
-from mesures.utils import check_line_terminator_param, to_csv_compat
+from mesures.utils import _TimestampWindows, check_line_terminator_param, to_csv_compat
 from zipfile import ZipFile
 import os
 
@@ -35,11 +35,12 @@ class PMESTQH(PMEST):
         zip_measures_date = self.measures_date
         zip_version = self.version
         zipped_file = ZipFile(os.path.join('/tmp', self.zip_filename), 'w')
+        windows = _TimestampWindows(self.file, daymin, daymax)
         while daymin <= daymax:
             di = daymin
             df = daymin + timedelta(days=1)
             self.measures_date = di
-            dataf = self.file[(self.file['timestamp'] >= di) & (self.file['timestamp'] < df)].copy()
+            dataf = windows.slice(di, df)
             # Avoid to generate file if dataframe is empty
             if len(dataf):
                 dataf['timestamp'] = dataf['timestamp'].dt.strftime(DATETIME_HOUR_MASK)

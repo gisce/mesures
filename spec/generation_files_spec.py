@@ -1502,6 +1502,37 @@ with description('A P1'):
         res = f.writer()
         assert int(f.zip_filename.split('.')[1]) == 2  # 3rd P1 file generated in tests with None partner
 
+    with it('writes the same daily files with many unordered rows over several months'):
+        # More than 10.000 rows spanning two months: the writer indexes the daily windows.
+        from datetime import datetime, timedelta
+        import random
+        rows = []
+        for i in range(10080):
+            rows.append({
+                'cups': 'ES001234567891234567{}F'.format(i % 3),
+                'timestamp': (datetime(2022, 9, 20, 1) + timedelta(minutes=5 * i)).strftime('%Y-%m-%d %H:%M:%S'),
+                'season': 'S', 'ae': i % 97, 'ai': 0, 'r1': 0, 'r2': 0, 'r3': 0, 'r4': 0,
+                'quality_ai': 0, 'quality_ae': 0, 'quality_r1': 0, 'quality_r2': 0, 'quality_r3': 0,
+                'quality_r4': 0, 'quality_res': 0, 'quality_res2': 0, 'method': 1
+            })
+        random.Random(7).shuffle(rows)
+        f = P1(rows, distributor='1234', compression=False)
+        res = f.writer()
+        stamps = f.file['timestamp']
+        day, last, expected = stamps.min(), stamps.max(), []
+        while day <= last:
+            following = (datetime.strptime(day, '%Y/%m/%d %H:%M:%S') + timedelta(days=1)).strftime('%Y/%m/%d %H:%M:%S')
+            window = f.file[(stamps >= day) & (stamps < following)]
+            if len(window):
+                expected.append(list(zip(window['cups'], window['timestamp'])))
+            day = following
+        zip_file = zipfile.ZipFile(res, 'r')
+        members = zip_file.infolist()
+        assert len(members) == len(expected) == 35
+        for member, rows_expected in zip(members, expected):
+            lines = zip_file.read(member).decode('utf-8').splitlines()
+            assert [(line.split(';')[0], line.split(';')[2]) for line in lines] == rows_expected
+
 with description('A P1D'):
     with it('is instance of P1D Class'):
         data = SampleData().get_sample_data()
