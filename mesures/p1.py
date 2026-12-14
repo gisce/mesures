@@ -147,8 +147,9 @@ class P1(object):
         self.measures_date = daymin
         existing_files = os.listdir('/tmp')
         if existing_files:
+            version_prefix = self.zip_filename.split('.')[0]
             zip_versions = [int(f.split('.')[1])
-                            for f in existing_files if self.zip_filename.split('.')[0] in f and '.zip' in f]
+                            for f in existing_files if version_prefix in f and '.zip' in f]
             if zip_versions:
                 self.version = max(zip_versions) + 1
 
@@ -163,8 +164,9 @@ class P1(object):
             if len(dataf):
                 existing_files = os.listdir('/tmp')
                 if existing_files:
+                    version_prefix = self.filename.split('.')[0]
                     versions = [int(f.split('.')[1])
-                                for f in existing_files if self.filename.split('.')[0] in f and '.zip' not in f]
+                                for f in existing_files if version_prefix in f and '.zip' not in f]
                     if versions:
                         self.version = max(versions) + 1
                 file_path = os.path.join('/tmp', self.filename)
