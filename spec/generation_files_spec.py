@@ -1866,6 +1866,26 @@ with description('A CUPS45'):
         assert f.file[f.columns].to_csv(sep=';', header=None, index=False) == expected
 
 with description('A MCIL345'):
+    with it('balances both directions per period'):
+        data = []
+        for stamp, (ae, ai) in zip(['1', '2', '3'], [(12, 5), (3, 20), (4, 4)]):
+            data.append({
+                'cil': 'ES0291000000004444QR1F001',
+                'timestamp': '2022-09-01 0{}:00:00'.format(stamp),
+                'season': 1,
+                'ae': ae,
+                'ai': ai,
+                'r1': 1,
+                'r2': 2,
+                'r3': 3,
+                'r4': 4,
+                'read_type': 'R'
+            })
+        f = MCIL345(data)
+        expected = ''.join('ES0291000000004444QR1F001;2022/09/01 0{};1;{};{};1;2;3;4;R\n'.format(stamp, ae, ai)
+                           for stamp, ae, ai in zip(['1', '2', '3'], [7, 0, 0], [0, 17, 0]))
+        assert f.file[f.columns].to_csv(sep=';', header=None, index=False) == expected
+
     with it('is instance of MCIL345 Class'):
         data = SampleData().get_sample_mcil345_data()
         f = MCIL345(data)
@@ -1902,6 +1922,26 @@ with description('A MCIL345'):
         assert int(f.zip_filename.split('.')[1]) == 3  # 4th MCIL345 file generated in tests
 
 with description('A MCIL345QH'):
+    with it('balances both directions per period'):
+        data = []
+        for stamp, (ae, ai) in zip(['15', '30', '45'], [(12, 5), (3, 20), (4, 4)]):
+            data.append({
+                'cil': 'ES0291000000004444QR1F001',
+                'timestamp': '2022-09-01 00:{}:00'.format(stamp),
+                'season': 1,
+                'ae': ae,
+                'ai': ai,
+                'r1': 1,
+                'r2': 2,
+                'r3': 3,
+                'r4': 4,
+                'read_type': 'R'
+            })
+        f = MCIL345QH(data)
+        expected = ''.join('ES0291000000004444QR1F001;2022/09/01 00:{};1;{};{};1;2;3;4;R\n'.format(stamp, ae, ai)
+                           for stamp, ae, ai in zip(['15', '30', '45'], [7, 0, 0], [0, 17, 0]))
+        assert f.file[f.columns].to_csv(sep=';', header=None, index=False) == expected
+
     with it('is instance of MCIL345QH Class'):
         data = SampleData().get_sample_mcil345qh_data()
         f = MCIL345QH(data)
