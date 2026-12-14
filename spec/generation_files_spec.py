@@ -1771,6 +1771,24 @@ with description('A MEDIDAS'):
             found_files += 1
         assert found_files == 1
 
+    with it('balances ae - ai per row and clips negative balances only in REE'):
+        data = []
+        for hour, (ae, ai) in enumerate([(10, 3), (2, 9), (5, 5), (0, 7)]):
+            data.append({
+                'cil': 'ES0291000000004444QR1F001',
+                'timestamp': '2022-09-01 0{}:00:00'.format(hour + 1),
+                'season': 1,
+                'ae': ae,
+                'ai': ai,
+                'r2': 2,
+                'r3': 3,
+                'read_type': 'R'
+            })
+        f = MEDIDAS(data, file_type='medidas_cnmc')
+        assert list(f.file['ae']) == [7, -7, 0, -7]
+        f = MEDIDAS(data, file_type='medidas_ree')
+        assert list(f.file['ae']) == [7, 0, 0, 0]
+
     with it('can be exported by UPR'):
         data = SampleData().get_sample_medidas_data()
         f = MEDIDAS(data, by_upr=True)
