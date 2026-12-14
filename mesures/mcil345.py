@@ -2,7 +2,7 @@
 from mesures.dates import *
 from mesures.headers import MCIL345_HEADER as COLUMNS
 from mesures.parsers.dummy_data import DummyCurve
-from mesures.utils import check_line_terminator_param, to_csv_compat
+from mesures.utils import check_line_terminator_param, to_csv_compat, _balance_two_directions
 from zipfile import ZipFile
 import os
 import pandas as pd
@@ -129,15 +129,7 @@ class MCIL345(object):
 
         df = df.sort_values(['cil', 'timestamp', 'season'])
 
-        for idx, row in df.iterrows():
-            ai_m = row.get('ai', 0.0)
-            ae_m = row.get('ae', 0.0)
-            if ai_m >= ae_m:
-                df.at[idx, 'ai'] = ai_m - ae_m
-                df.at[idx, 'ae'] = 0.0
-            else:
-                df.at[idx, 'ai'] = 0.0
-                df.at[idx, 'ae'] = ae_m - ai_m
+        _balance_two_directions(df)
 
         return df
 
