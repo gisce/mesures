@@ -207,6 +207,18 @@ CUPSELECTRO_HEADER = [
     'nuevo_suministro'          # char(1)
 ]
 
+DATADIS_M_HEADER = [
+    'distri',                   # str(4)
+    'anio',                     # str(4)
+    'mes',                      # str(2)
+    'provincia',                # ?
+    'municipio',                # ?
+    'tipologia',                # str(3)
+    'sum_energia',              # float(1*n.3*n)
+    'num_contratos',            # int(10)
+    'sum_potencia'              # float(1*n.3*n)
+]
+
 ENELECTROAUT_HEADER = [
     'cups',                         # str(22)
     'cif_empresa',                  # str(9)
