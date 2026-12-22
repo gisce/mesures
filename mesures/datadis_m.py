@@ -9,7 +9,7 @@ import numpy as np
 
 
 class DATADIS_M(object):
-    def __init__(self, data, distributor=None, compression='bz2', version=0):
+    def __init__(self, data, distributor=None, version=0):
         """
         :param data: list of dicts or absolute file_path
         :param distributor: str distributor REE code
@@ -21,7 +21,6 @@ class DATADIS_M(object):
         self.generation_date = datetime.now()
         self.prefix = 'DATADIS_M'
         self.version = version
-        self.default_compression = compression
         self.distributor = distributor
 
     def __repr__(self):
@@ -38,21 +37,12 @@ class DATADIS_M(object):
 
     @property
     def filename(self):
-        filename = '{prefix}_{distributor}_{measures_date}_{timestamp}.{version}'.format(
+        filename = '{prefix}_{distributor}_{measures_date}_{timestamp}.{version}.csv'.format(
             prefix=self.prefix, distributor=self.distributor, measures_date=self.measures_date,
             timestamp=self.generation_date.strftime(SIMPLE_DATE_MASK), version=self.version
         )
-        if self.default_compression:
-            filename += '.{compression}'.format(compression=self.default_compression)
 
         return filename
-
-    @property
-    def zip_filename(self):
-        return "{prefix}_{distributor}_{measures_date}_{timestamp}.{version}.zip".format(
-            prefix=self.prefix, distributor=self.distributor, measures_date=self.measures_date,
-            timestamp=self.generation_date.strftime(SIMPLE_DATE_MASK), version=self.version
-        )
 
     @property
     def tipologias(self):
@@ -104,8 +94,6 @@ class DATADIS_M(object):
                   'index': False,
                   check_line_terminator_param(): ';\n'
                   }
-        if self.default_compression:
-            kwargs.update({'compression': self.default_compression})
 
         to_csv_compat(self.file, file_path, **kwargs)
         return file_path
