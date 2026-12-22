@@ -13,6 +13,7 @@ from mesures.cups45 import CUPS45
 from mesures.cupscau import CUPSCAU
 from mesures.cupsdat import CUPSDAT
 from mesures.dates import *
+from mesures.datadis_m import DATADIS_M
 from mesures.enelectroaut import ENELECTROAUT
 from mesures.f1 import F1
 from mesures.f1qh import F1QH
@@ -1157,6 +1158,24 @@ class SampleData:
 
         return data_p1reg
 
+    @staticmethod
+    def get_sample_data_datadis_m():
+        basic_datadis_m = {
+                'distri': '0000',
+                'anio': 2026,
+                'mes': 12,
+                'provincia': 'Girona',
+                'municipio': 'Girona',
+                'tipologia': 'CPD',
+                'sum_energia': 8000.0,
+                'num_contratos': 4,
+                'sum_potencia': 1000.0
+        }
+
+        data_datadis_m = [basic_datadis_m.copy()]
+
+        return data_datadis_m
+
 with description('A P5D'):
     with it('is instance of P5D Class'):
         data = SampleData().get_sample_p5d_data()
@@ -2289,4 +2308,33 @@ with description('An P1REGQH'):
         f = P1REGQH(data, '0000', '2026-11-01')
         res = f.writer()
         expected = 'DK029141;1;11;0000000000;0;7;VA;4;0;0;0;0;0;0;0;0;0;0;0;0;0;0;0;;0000000000;0000000000'
+        assert f.file[f.columns].to_csv(sep=';', header=None, index=False).split('\n')[0] == expected
+
+with description('An DATADIS_M'):
+    with it('is instance of DATADIS_M Class'):
+        data = SampleData().get_sample_data_datadis_m()
+        f = DATADIS_M(data, '0000')
+        assert isinstance(f, DATADIS_M)
+        f.writer()
+        assert f.version == 0
+
+    with it('uses version control'):
+        data = SampleData().get_sample_data_datadis_m()
+        f = DATADIS_M(data, '0000')
+        f.writer()
+        assert f.version == 1
+
+    with it('has its class methods'):
+        data = SampleData().get_sample_data_datadis_m()
+        f = DATADIS_M(data, '0000')
+        assert isinstance(f.tipologias, (list, tuple))
+        assert isinstance(f.sum_energia, (float))
+        assert isinstance(f.n_contratos, (int, np.int64))
+        assert isinstance(f.sum_potencia, (float))
+
+    with it('gets expected content'):
+        data = SampleData().get_sample_data_datadis_m()
+        f = DATADIS_M(data, '0000')
+        res = f.writer()
+        expected = '0000;2026;12;Girona;Girona;CPD;8000.0;4;1000.0'
         assert f.file[f.columns].to_csv(sep=';', header=None, index=False).split('\n')[0] == expected
