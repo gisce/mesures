@@ -1164,8 +1164,8 @@ class SampleData:
                 'distri': '0000',
                 'anio': 2026,
                 'mes': 12,
-                'provincia': 'Girona',
-                'municipio': 'Girona',
+                'provincia': 'HU',
+                'municipio': '22002',
                 'tipologia': 'CPD',
                 'sum_energia': 8000.0,
                 'num_contratos': 4,
@@ -2336,5 +2336,5 @@ with description('An DATADIS_M'):
         data = SampleData().get_sample_data_datadis_m()
         f = DATADIS_M(data, '0000')
         res = f.writer()
-        expected = '0000;2026;12;Girona;Girona;CPD;8000.0;4;1000.0'
+        expected = '0000;2026;12;HU;22002;CPD;8000.0;4;1000.0'
         assert f.file[f.columns].to_csv(sep=';', header=None, index=False).split('\n')[0] == expected

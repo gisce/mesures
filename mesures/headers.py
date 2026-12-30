@@ -211,8 +211,8 @@ DATADIS_M_HEADER = [
     'distri',                   # str(4)
     'anio',                     # str(4)
     'mes',                      # str(2)
-    'provincia',                # ?
-    'municipio',                # ?
+    'provincia',                # str(2)
+    'municipio',                # str(5)
     'tipologia',                # str(3)
     'sum_energia',              # float(1*n.3*n)
     'num_contratos',            # int(10)
