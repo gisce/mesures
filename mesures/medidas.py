@@ -171,14 +171,28 @@ class MEDIDAS(object):
 
         df = df.sort_values(['cil', 'timestamp', 'season'])
 
-        for idx, row in df.iterrows():
-            ai_m = row.get('ai', 0.0)
-            ae_m = row.get('ae', 0.0)
-            balance = ae_m - ai_m
-            df.at[idx, 'ae'] = balance
-            # REE file does not admit negative balance
+        ai, ae = df['ai'], df['ae']
+        # Keep pandas' scalar assignment path for unusual input types and
+        # subtraction outside the signed 64-bit range.
+        int64_min = -(1 << 63)
+        int64_max = (1 << 63) - 1
+        if (len(df) and str(ai.dtype) == 'int64' and str(ae.dtype) == 'int64'
+                and isinstance(df['timestamp'].iloc[0], str)
+                and int(ae.min()) - int(ai.max()) >= int64_min
+                and int(ae.max()) - int(ai.min()) <= int64_max):
+            balance = ae - ai
             if self.file_type == 'medidas_ree':
-                df.at[idx, 'ae'] = max(0, balance)
+                balance = balance.clip(lower=0)
+            df['ae'] = balance
+        else:
+            for idx, row in df.iterrows():
+                ai_m = row.get('ai', 0.0)
+                ae_m = row.get('ae', 0.0)
+                balance = ae_m - ai_m
+                df.at[idx, 'ae'] = balance
+                # REE file does not admit negative balance
+                if self.file_type == 'medidas_ree':
+                    df.at[idx, 'ae'] = max(0, balance)
 
         for key in ['power_factor', 'power_factor_type']:
             if key not in df:
