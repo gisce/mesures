@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from mesures.dates import *
 from mesures.f1 import F1
-from mesures.utils import check_line_terminator_param, to_csv_compat
+from mesures.utils import _TimestampWindows, check_line_terminator_param, to_csv_compat
 from zipfile import ZipFile
 import os
 import pandas as pd
@@ -81,11 +81,12 @@ class F1QH(F1):
         zip_measures_date = self.measures_date
         zip_version = self.version
         zipped_file = ZipFile(os.path.join('/tmp', self.zip_filename), 'w')
+        windows = _TimestampWindows(self.file, daymin, daymax)
         while daymin <= daymax:
             di = daymin
             df = (datetime.strptime(daymin, DATETIME_HOUR_MASK) + timedelta(days=1)).strftime(DATETIME_HOUR_MASK)
             self.measures_date = di
-            dataf = self.file[(self.file['timestamp'] >= di) & (self.file['timestamp'] < df)].copy()
+            dataf = windows.slice(di, df)
             # Avoid to generate file if dataframe is empty
             if len(dataf):
                 existing_files = os.listdir('/tmp')
