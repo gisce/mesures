@@ -44,8 +44,9 @@ class P1D(P1):
         """
         existing_files = os.listdir('/tmp')
         if existing_files:
+            version_prefix = self.filename.split('.')[0]
             versions = [int(f.split('.')[1])
-                        for f in existing_files if self.filename.split('.')[0] in f and '.zip' not in f]
+                        for f in existing_files if version_prefix in f and '.zip' not in f]
             if versions:
                 self.version = max(versions) + 1
 

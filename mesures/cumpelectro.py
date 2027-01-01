@@ -70,7 +70,8 @@ class CUMPELECTRO(object):
         """
         existing_files = os.listdir('/tmp')
         if existing_files:
-            versions = [int(f.split('.')[1]) for f in existing_files if self.filename.split('.')[0] in f]
+            version_prefix = self.filename.split('.')[0]
+            versions = [int(f.split('.')[1]) for f in existing_files if version_prefix in f]
             if versions:
                 self.version = max(versions) + 1
 

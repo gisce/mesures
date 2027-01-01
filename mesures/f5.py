@@ -168,8 +168,9 @@ class F5(object):
 
         existing_files = os.listdir('/tmp')
         if existing_files:
+            version_prefix = self.zip_filename.split('.')[0]
             zip_versions = [f.split('.')[1]
-                            for f in existing_files if self.zip_filename.split('.')[0] in f and '.zip' in f]
+                            for f in existing_files if version_prefix in f and '.zip' in f]
             if zip_versions:
                 zip_versions = [int(x) for x in zip_versions if x.isdigit()]
                 self.zip_version = max(zip_versions) + 1
